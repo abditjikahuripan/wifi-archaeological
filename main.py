@@ -1,30 +1,37 @@
 #!/usr/bin/env python3
-"""One word for Wi-Fi speed, plus a note of at most eight words.
+"""Archaeological: one word for this Wi-Fi, note in seven words.
 
-Cliches avoided: slow, buffering, dial-up, turtle, molasses, glacial,
-potato. Angle: shift the scale from speed to time - the connection is
-so slow that every page arrives as an archaeological find. The note is
-seven words; the whole line is 61 of 180 characters, English, clean.
+The joke is a scale shift. Slow, buffering, glacial and turtle all
+describe speed; this describes time instead. Pages do not load here,
+they get excavated, and each one turns up as a historical artifact.
+That image lands in one read, which is what a one-word entry needs.
 """
-import os
+from pathlib import Path
 
-WORD = "Archaeological"
-NOTE = "every page arrives as a historical artifact"
-TEXT = f"{WORD} \u2014 {NOTE}."
+HEADWORD = "Archaeological"
+FOOTNOTE_WORDS = ["every", "page", "arrives", "as", "a", "historical",
+                  "artifact"]
+ENTRY_LINE = HEADWORD + " \u2014 " + " ".join(FOOTNOTE_WORDS) + "."
 
 
-def main() -> None:
-    assert len(TEXT) <= 180, len(TEXT)
-    assert "\n" not in TEXT
-    note = TEXT.split("\u2014", 1)[1].strip().strip(".")
-    assert len(note.split()) <= 8, note
-    assert " " not in WORD, WORD
-    out_dir = "/output" if os.path.isdir("/output") else "."
-    for name in ("entry.txt", "entry.md"):
-        with open(os.path.join(out_dir, name), "w", encoding="utf-8") as fh:
-            fh.write(TEXT + "\n")
-    print(TEXT)
+def output_folder() -> Path:
+    shared = Path("/output")
+    return shared if shared.is_dir() else Path(".")
+
+
+def emit() -> None:
+    # Brief limits: 180 characters total, note of eight words or fewer,
+    # exactly one headword before the dash, single line throughout.
+    assert len(ENTRY_LINE) <= 180
+    assert len(FOOTNOTE_WORDS) <= 8
+    assert HEADWORD.isalpha() and " " not in HEADWORD
+    assert "\n" not in ENTRY_LINE
+    folder = output_folder()
+    for filename in ("entry.txt", "entry.md"):
+        (folder / filename).write_text(ENTRY_LINE + "\n",
+                                       encoding="utf-8")
+    print(ENTRY_LINE)
 
 
 if __name__ == "__main__":
-    main()
+    emit()
